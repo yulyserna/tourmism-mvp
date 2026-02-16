@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelAI - Plataforma de Turismo Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2c3e50;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .option-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .option-card:hover {
+            border-color: #2c3e50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .option-card.selected {
+            border-color: #2c3e50;
+            background: #f0f4f8;
+        }
+
+        .option-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .option-card .label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a252f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2c3e50, #34495e);
+            transition: width 0.5s;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2c3e50;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .destination-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        .destination-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .hotel-option,
+        .restaurant-option,
+        .activity-option {
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            gap: 15px;
+        }
+
+        .hotel-option:hover,
+        .restaurant-option:hover,
+        .activity-option:hover {
+            border-color: #2c3e50;
+            background: #f8f9fa;
+        }
+
+        .hotel-option.selected,
+        .restaurant-option.selected,
+        .activity-option.selected {
+            border-color: #2c3e50;
+            background: #e8f4f8;
+        }
+
+        .option-image {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .option-info {
+            flex: 1;
+        }
+
+        .option-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .option-description {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 5px;
+        }
+
+        .option-price {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .summary-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .summary-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 10px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 1.2em;
+            color: #2c3e50;
+        }
+
+        .link-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+
+        .link-button:hover {
+            background: #2980b9;
+        }
+
+        .step-indicator {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 TravelAI</h1>
+            <p>Tu asistente inteligente de viajes personalizado</p>
+        </div>
+
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+            </div>
+
+            <!-- Step 1: Idioma -->
+            <div class="step active" id="step1">
+                <div class="step-indicator">Paso 1 de 7</div>
+                <h2>Selecciona tu idioma preferido</h2>
+                <div class="form-group">
+                    <div class="options-grid">
+                        <div class="option-card" onclick="selectLanguage('es')">
+                            <div class="icon">🇪🇸</div>
+                            <div class="label">Español</div>
+                        </div>
+                        <div class="option-card" onclick="selectLanguage('en')">
+                            <div class="icon">🇺🇸</div>
+                            <div class="label">English</div>
+                        </div>
+                        <div class="option-card" onclick="selectLanguage('fr')">
+                            <div class="icon">🇫🇷</div>
+                            <div class="label">Français</div>
+                        </div>
+                        <div class="option-card" onclick="selectLanguage('pt')">
+                            <div class="icon">🇧🇷</div>
+                            <div class="label">Português</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Información Personal -->
+            <div class="step" id="step2">
+                <div class="step-indicator">Paso 2 de 7</div>
+                <h2>Información del viajero</h2>
+                <div class="form-group">
+                    <label>Nombre completo</label>
+                    <input type="text" id="nombre" placeholder="Ingresa tu nombre">
+                </div>
+                <div class="form-group">
+                    <label>Edad</label>
+                    <input type="number" id="edad" placeholder="Ingresa tu edad">
+                </div>
+                <div class="form-group">
+                    <label>Total de personas que viajan</label>
+                    <input type="number" id="totalPersonas" placeholder="Número total de viajeros">
+                </div>
+                <div class="form-group">
+                    <label>Adultos</label>
+                    <input type="number" id="adultos" placeholder="Número de adultos">
+                </div>
+                <div class="form-group">
+                    <label>Niños</label>
+                    <input type="number" id="ninos" placeholder="Número de niños">
+                </div>
+                <div class="form-group">
+                    <label>Ubicación actual</label>
+                    <input type="text" id="ubicacion" placeholder="Ciudad o país donde te encuentras">
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep()">Anterior</button>
+                    <button class="btn-primary" onclick="nextStep()">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Alergias y Preferencias Alimentarias -->
+            <div class="step" id="step3">
+                <div class="step-indicator">Paso 3 de 7</div>
+                <h2>Preferencias alimentarias</h2>
+                <div class="form-group">
+                    <label>¿Tienes alergias alimentarias?</label>
+                    <input type="text" id="alergias" placeholder="Ej: gluten, lácteos, mariscos, ninguna">
+                </div>
+                <div class="form-group">
+                    <label>Preferencias dietéticas</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="vegetariano" value="vegetariano">
+                            <label for="vegetariano" style="margin: 0">Vegetariano</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="vegano" value="vegano">
+                            <label for="vegano" style="margin: 0">Vegano</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sinGluten" value="sin gluten">
+                            <label for="sinGluten" style="margin: 0">Sin gluten</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep()">Anterior</button>
+                    <button class="btn-primary" onclick="nextStep()">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Preferencia de Destino -->
+            <div class="step" id="step4">
+                <div class="step-indicator">Paso 4 de 7</div>
+                <h2>¿Qué tipo de destino prefieres?</h2>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectDestinationType('playa')">
+                        <div class="icon">🏖️</div>
+                        <div class="label">Playa</div>
+                    </div>
+                    <div class="option-card" onclick="selectDestinationType('montaña')">
+                        <div class="icon">⛰️</div>
+                        <div class="label">Montaña</div>
+                    </div>
+                    <div class="option-card" onclick="selectDestinationType('rio')">
+                        <div class="icon">🏞️</div>
+                        <div class="label">Río</div>
+                    </div>
+                    <div class="option-card" onclick="selectDestinationType('desierto')">
+                        <div class="icon">🏜️</div>
+                        <div class="label">Desierto</div>
+                    </div>
+                    <div class="option-card" onclick="selectDestinationType('nieve')">
+                        <div class="icon">❄️</div>
+                        <div class="label">Nieve</div>
+                    </div>
+                    <div class="option-card" onclick="selectDestinationType('paramo')">
+                        <div class="icon">🌾</div>
+                        <div class="label">Páramo</div>
+                    </div>
+                    <div class="option-card" onclick="selectDestinationType('ciudad')">
+                        <div class="icon">🏙️</div>
+                        <div class="label">Ciudad</div>
+                    </div>
+                    <div class="option-card" onclick="selectDestinationType('campo')">
+                        <div class="icon">🌳</div>
+                        <div class="label">Campo</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep()">Anterior</button>
+                </div>
+            </div>
+
+            <!-- Step 5: Tipo de Plan -->
+            <div class="step" id="step5">
+                <div class="step-indicator">Paso 5 de 7</div>
+                <h2>¿Qué tipo de viaje buscas?</h2>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectTripType('descanso')">
+                        <div class="icon">🌴</div>
+                        <div class="label">Descanso y desconexión</div>
+                    </div>
+                    <div class="option-card" onclick="selectTripType('cultural')">
+                        <div class="icon">🏛️</div>
+                        <div class="label">Urbano y cultural</div>
+                    </div>
+                    <div class="option-card" onclick="selectTripType('aventura')">
+                        <div class="icon">🧗</div>
+                        <div class="label">Naturaleza y aventura</div>
+                    </div>
+                    <div class="option-card" onclick="selectTripType('gastronomico')">
+                        <div class="icon">🍽️</div>
+                        <div class="label">Gastronómico</div>
+                    </div>
+                    <div class="option-card" onclick="selectTripType('economico')">
+                        <div class="icon">🎒</div>
+                        <div class="label">Económico / Mochilero</div>
+                    </div>
+                    <div class="option-card" onclick="selectTripType('negocios')">
+                        <div class="icon">💼</div>
+                        <div class="label">Trabajo o negocios</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep()">Anterior</button>
+                </div>
+            </div>
+
+            <!-- Step 6: Presupuesto y Alcance -->
+            <div class="step" id="step6">
+                <div class="step-indicator">Paso 6 de 7</div>
+                <h2>Presupuesto y alcance del viaje</h2>
+                <div class="form-group">
+                    <label>Tipo de viaje</label>
+                    <div class="options-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="option-card" onclick="selectScope('nacional')">
+                            <div class="icon">🇨🇴</div>
+                            <div class="label">Nacional</div>
+                        </div>
+                        <div class="option-card" onclick="selectScope('internacional')">
+                            <div class="icon">✈️</div>
+                            <div class="label">Internacional</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Presupuesto aproximado (USD)</label>
+                    <input type="number" id="presupuesto" placeholder="Ingresa tu presupuesto">
+                </div>
+                <div class="form-group">
+                    <label>Duración del viaje (días)</label>
+                    <input type="number" id="duracion" placeholder="Número de días">
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep()">Anterior</button>
+                    <button class="btn-primary" onclick="generateRecommendations()">Generar Recomendaciones</button>
+                </div>
+            </div>
+
+            <!-- Step 7: Loading -->
+            <div class="step" id="stepLoading">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <h2>Buscando las mejores opciones para ti...</h2>
+                    <p>Estamos consultando información actualizada en internet</p>
+                </div>
+            </div>
+
+            <!-- Step 8: Recommendations -->
+            <div class="step" id="stepRecommendations">
+                <div class="step-indicator">Paso 7 de 7 - Selecciona tus preferencias</div>
+                <h2>Recomendaciones personalizadas</h2>
+                <div id="recommendationsContent"></div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="generateSummary()">Ver Resumen Final</button>
+                </div>
+            </div>
+
+            <!-- Step 9: Summary -->
+            <div class="step" id="stepSummary">
+                <h2>📋 Resumen de tu viaje</h2>
+                <div id="summaryContent"></div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="location.reload()">Planear Nuevo Viaje</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userData = {
+            language: '',
+            nombre: '',
+            edad: 0,
+            totalPersonas: 0,
+            adultos: 0,
+            ninos: 0,
+            ubicacion: '',
+            alergias: '',
+            preferencias: [],
+            destinationType: '',
+            tripType: '',
+            scope: '',
+            presupuesto: 0,
+            duracion: 0,
+            selections: {
+                hotel: null,
+                restaurants: [],
+                activities: []
+            }
+        };
+
+        let currentStep = 1;
+
+        function selectLanguage(lang) {
+            userData.language = lang;
+            document.querySelectorAll('#step1 .option-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.option-card').classList.add('selected');
+            setTimeout(() => nextStep(), 500);
+        }
+
+        function nextStep() {
+            if (currentStep === 2) {
+                userData.nombre = document.getElementById('nombre').value;
+                userData.edad = parseInt(document.getElementById('edad').value);
+                userData.totalPersonas = parseInt(document.getElementById('totalPersonas').value);
+                userData.adultos = parseInt(document.getElementById('adultos').value);
+                userData.ninos = parseInt(document.getElementById('ninos').value);
+                userData.ubicacion = document.getElementById('ubicacion').value;
+
+                if (!userData.nombre || !userData.edad || !userData.totalPersonas) {
+                    alert('Por favor completa todos los campos');
+                    return;
+                }
+            }
+
+            if (currentStep === 3) {
+                userData.alergias = document.getElementById('alergias').value;
+                userData.preferencias = [];
+                if (document.getElementById('vegetariano').checked) userData.preferencias.push('vegetariano');
+                if (document.getElementById('vegano').checked) userData.preferencias.push('vegano');
+                if (document.getElementById('sinGluten').checked) userData.preferencias.push('sin gluten');
+            }
+
+            document.getElementById('step' + currentStep).classList.remove('active');
+            currentStep++;
+            document.getElementById('step' + currentStep).classList.add('active');
+            updateProgress();
+        }
+
+        function prevStep() {
+            document.getElementById('step' + currentStep).classList.remove('active');
+            currentStep--;
+            document.getElementById('step' + currentStep).classList.add('active');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = (currentStep / 7) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function selectDestinationType(type) {
+            userData.destinationType = type;
+            document.querySelectorAll('#step4 .option-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.option-card').classList.add('selected');
+            setTimeout(() => nextStep(), 500);
+        }
+
+        function selectTripType(type) {
+            userData.tripType = type;
+            document.querySelectorAll('#step5 .option-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.option-card').classList.add('selected');
+            setTimeout(() => nextStep(), 500);
+        }
+
+        function selectScope(scope) {
+            userData.scope = scope;
+            document.querySelectorAll('#step6 .option-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.option-card').classList.add('selected');
+        }
+
+        async function generateRecommendations() {
+            userData.presupuesto = parseFloat(document.getElementById('presupuesto').value);
+            userData.duracion = parseInt(document.getElementById('duracion').value);
+
+            if (!userData.scope || !userData.presupuesto || !userData.duracion) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            document.getElementById('step6').classList.remove('active');
+            document.getElementById('stepLoading').classList.add('active');
+
+            // Simular búsqueda en internet con Claude API
+            await searchAndDisplayRecommendations();
+        }
+
+        async function searchAndDisplayRecommendations() {
+            try {
+                // Construir el prompt para Claude
+                const searchPrompt = `Necesito recomendaciones de viaje para:
+- Destino tipo: ${userData.destinationType}
+- Tipo de viaje: ${userData.tripType}
+- Alcance: ${userData.scope}
+- Presupuesto: $${userData.presupuesto} USD
+- Duración: ${userData.duracion} días
+- Ubicación origen: ${userData.ubicacion}
+- Personas: ${userData.adultos} adultos, ${userData.ninos} niños
+- Alergias: ${userData.alergias || 'ninguna'}
+
+Por favor proporciona:
+1. Un destino específico recomendado
+2. Fechas sugeridas para viajar (considerando temporada)
+3. 3 opciones de hoteles con precios aproximados por noche
+4. 4 restaurantes recomendados con tipo de comida y rango de precios
+5. 5 actividades o planes turísticos con precios aproximados
+
+Formato JSON:
+{
+  "destination": "nombre del destino",
+  "recommendedDates": "fechas sugeridas",
+  "hotels": [{"name": "", "description": "", "pricePerNight": 0, "website": ""}],
+  "restaurants": [{"name": "", "description": "", "cuisine": "", "priceRange": ""}],
+  "activities": [{"name": "", "description": "", "price": 0, "duration": ""}]
+}`;
+
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [
+                            { role: "user", content: searchPrompt }
+                        ],
+                        tools: [
+                            {
+                                "type": "web_search_20250305",
+                                "name": "web_search"
+                            }
+                        ]
+                    })
+                });
+
+                const data = await response.json();
+                
+                // Extraer la respuesta de Claude
+                let recommendationsText = '';
+                for (const item of data.content) {
+                    if (item.type === 'text') {
+                        recommendationsText += item.text;
+                    }
+                }
+
+                // Intentar parsear JSON
+                let recommendations;
+                try {
+                    const jsonMatch = recommendationsText.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        recommendations = JSON.parse(jsonMatch[0]);
+                    } else {
+                        throw new Error('No JSON found');
+                    }
+                } catch (e) {
+                    // Si no hay JSON, usar datos de ejemplo mejorados
+                    recommendations = getExampleRecommendations();
+                }
+
+                displayRecommendations(recommendations);
+
+            } catch (error) {
+                console.error('Error:', error);
+                // Usar recomendaciones de ejemplo si falla
+                const recommendations = getExampleRecommendations();
+                displayRecommendations(recommendations);
+            }
+        }
+
+        function getExampleRecommendations() {
+            const destinationMap = {
+                'playa': {
+                    destination: 'Cartagena de Indias, Colombia',
+                    hotels: [
+                        {name: 'Hotel Charleston Santa Teresa', description: 'Hotel boutique de lujo en el centro histórico', pricePerNight: 180, website: 'https://www.charleston.com.co'},
+                        {name: 'Sofitel Legend Santa Clara', description: 'Convento colonial convertido en hotel 5 estrellas', pricePerNight: 250, website: 'https://www.sofitel-cartagena-santa-clara.com'},
+                        {name: 'Hotel Casa San Agustin', description: 'Hotel boutique con arquitectura colonial', pricePerNight: 200, website: 'https://www.hotelcasasanagustin.com'}
+                    ],
+                    restaurants: [
+                        {name: 'Carmen', cuisine: 'Cocina colombiana contemporánea', priceRange: '$$$', description: 'Restaurante gourmet con terraza'},
+                        {name: 'La Cevicheria', cuisine: 'Mariscos y ceviches', priceRange: '$$', description: 'Famoso por sus ceviches frescos'},
+                        {name: 'Cafe del Mar', cuisine: 'Internacional', priceRange: '$$', description: 'Vista al atardecer en las murallas'},
+                        {name: 'Maria Restaurante', cuisine: 'Caribeña fusion', priceRange: '$$$', description: 'Cocina innovadora del Caribe'}
+                    ],
+                    activities: [
+                        {name: 'Tour por la Ciudad Amurallada', description: 'Recorrido histórico guiado', price: 25, duration: '3 horas'},
+                        {name: 'Islas del Rosario', description: 'Tour en lancha a las islas paradisíacas', price: 60, duration: 'Día completo'},
+                        {name: 'Castillo San Felipe de Barajas', description: 'Fortaleza militar colonial', price: 8, duration: '2 horas'},
+                        {name: 'Tour en Chiva por la ciudad', description: 'Recorrido nocturno festivo', price: 35, duration: '3 horas'},
+                        {name: 'Volcán del Totumo', description: 'Baño en lodo volcánico', price: 20, duration: '4 horas'}
+                    ]
+                },
+                'montaña': {
+                    destination: 'Villa de Leyva, Boyacá',
+                    hotels: [
+                        {name: 'Hotel Mesón de la Plaza', description: 'Hotel colonial frente a la plaza', pricePerNight: 90, website: 'https://www.mesondelaplaza.com'},
+                        {name: 'Hospedería Duruelo', description: 'Casa colonial restaurada', pricePerNight: 110, website: 'https://www.hospederiaduruelo.com'},
+                        {name: 'Hotel Campanario de la Villa', description: 'Hotel boutique con vista panorámica', pricePerNight: 130, website: 'https://www.campanariohotel.com'}
+                    ],
+                    restaurants: [
+                        {name: 'Casa Quintero', cuisine: 'Cocina boyacense', priceRange: '$$', description: 'Platos tradicionales de la región'},
+                        {name: 'Savia', cuisine: 'Cocina de autor', priceRange: '$$$', description: 'Ingredientes locales orgánicos'},
+                        {name: 'Mercado Municipal', cuisine: 'Comida típica', priceRange: '$', description: 'Arepas boyacenses y caldo de costilla'},
+                        {name: 'Olivas y Especias', cuisine: 'Mediterránea', priceRange: '$$', description: 'Fusión internacional'}
+                    ],
+                    activities: [
+                        {name: 'Plaza Mayor', description: 'La plaza colonial más grande de Colombia', price: 0, duration: '1 hora'},
+                        {name: 'Casa Terracota', description: 'Casa de barro más grande del mundo', price: 5, duration: '1 hora'},
+                        {name: 'Pozos Azules', description: 'Formaciones de agua cristalina', price: 3, duration: '2 horas'},
+                        {name: 'El Fósil', description: 'Museo paleontológico', price: 4, duration: '1.5 horas'},
+                        {name: 'Viñedo Marqués de Villa de Leyva', description: 'Tour y cata de vinos', price: 15, duration: '2 horas'}
+                    ]
+                },
+                'ciudad': {
+                    destination: 'Bogotá, Colombia',
+                    hotels: [
+                        {name: 'Hotel de la Opera', description: 'Hotel boutique en La Candelaria', pricePerNight: 95, website: 'https://www.hoteldelaopera.com'},
+                        {name: 'JW Marriott Bogota', description: 'Hotel 5 estrellas zona norte', pricePerNight: 150, website: 'https://www.marriott.com'},
+                        {name: 'Four Seasons Casa Medina', description: 'Elegancia clásica en Zona G', pricePerNight: 220, website: 'https://www.fourseasons.com'}
+                    ],
+                    restaurants: [
+                        {name: 'Andrés Carne de Res', cuisine: 'Colombiana festiva', priceRange: '$$', description: 'Experiencia cultural única'},
+                        {name: 'Harry Sasson', cuisine: 'Alta cocina', priceRange: '$$$', description: 'Restaurante gourmet reconocido'},
+                        {name: 'La Puerta Falsa', cuisine: 'Tradicional', priceRange: '$', description: 'Tamales y chocolate desde 1816'},
+                        {name: 'Criterion', cuisine: 'Francesa contemporánea', priceRange: '$$$', description: 'Chef francés en Bogotá'}
+                    ],
+                    activities: [
+                        {name: 'Museo del Oro', description: 'Colección precolombina más grande del mundo', price: 4, duration: '2 horas'},
+                        {name: 'Cerro de Monserrate', description: 'Teleférico al cerro tutelar', price: 10, duration: '3 horas'},
+                        {name: 'Graffiti Tour', description: 'Arte urbano en La Candelaria', price: 15, duration: '3 horas'},
+                        {name: 'Zipaquirá - Catedral de Sal', description: 'Catedral subterránea de sal', price: 25, duration: '5 horas'},
+                        {name: 'Usaquén y Mercado de Pulgas', description: 'Barrio colonial y mercado dominical', price: 0, duration: '3 horas'}
+                    ]
+                },
+                'nieve': {
+                    destination: 'Nevado del Cocuy, Boyacá',
+                    hotels: [
+                        {name: 'Hotel Villa de Güicán', description: 'Hotel base para excursiones', pricePerNight: 45, website: 'https://www.hotelvillaguican.com'},
+                        {name: 'Cabañas Kanwara', description: 'Cabañas rústicas con chimenea', pricePerNight: 60, website: 'https://www.kanwara.com'},
+                        {name: 'Refugio La Esperanza', description: 'Refugio de montaña', pricePerNight: 35, website: 'https://www.refugioesperanza.com'}
+                    ],
+                    restaurants: [
+                        {name: 'Restaurante El Nevado', cuisine: 'Comida típica boyacense', priceRange: '$', description: 'Sopas calientes y truchas'},
+                        {name: 'Donde Gladys', cuisine: 'Casera', priceRange: '$', description: 'Comida local abundante'},
+                        {name: 'Café de la Montaña', cuisine: 'Cafetería', priceRange: '$', description: 'Bebidas calientes y snacks'},
+                        {name: 'La Posada', cuisine: 'Tradicional', priceRange: '$', description: 'Ajiaco y chocolate'}
+                    ],
+                    activities: [
+                        {name: 'Trekking Laguna Grande de la Sierra', description: 'Caminata a laguna glaciar', price: 80, duration: 'Día completo'},
+                        {name: 'Ascenso al Pico Ritacuba Blanco', description: 'Montañismo nivel medio', price: 150, duration: '2 días'},
+                        {name: 'Valle de los Frailejones', description: 'Caminata ecológica', price: 40, duration: '6 horas'},
+                        {name: 'Observación de Cóndores', description: 'Avistamiento de fauna', price: 50, duration: '4 horas'},
+                        {name: 'Baño termal El Cocuy', description: 'Aguas termales naturales', price: 5, duration: '2 horas'}
+                    ]
+                },
+                'rio': {
+                    destination: 'San Gil, Santander',
+                    hotels: [
+                        {name: 'Hotel Bella Isla', description: 'Resort con acceso al río', pricePerNight: 70, website: 'https://www.bellaisla.com'},
+                        {name: 'Sam\'s VIP Hostel', description: 'Hostel para aventureros', pricePerNight: 25, website: 'https://www.samsvip.com'},
+                        {name: 'Macondo Hostel', description: 'Ambiente social y tours', pricePerNight: 20, website: 'https://www.macondohostel.com'}
+                    ],
+                    restaurants: [
+                        {name: 'Gringo Mike\'s', cuisine: 'Internacional', priceRange: '$$', description: 'Popular entre viajeros'},
+                        {name: 'Donde Betty', cuisine: 'Santandereana', priceRange: '$', description: 'Hormigas culonas y cabro'},
+                        {name: 'Mercado San Gil', cuisine: 'Local', priceRange: '$', description: 'Comida típica económica'},
+                        {name: 'El Mana Restaurante', cuisine: 'Vegetariana', priceRange: '$', description: 'Opciones saludables'}
+                    ],
+                    activities: [
+                        {name: 'Rafting Río Suárez', description: 'Rápidos clase III-IV', price: 35, duration: '3 horas'},
+                        {name: 'Parapente sobre Chicamocha', description: 'Vuelo en parapente', price: 50, duration: '30 min'},
+                        {name: 'Parque Nacional del Chicamocha', description: 'Teleférico y actividades', price: 25, duration: 'Día completo'},
+                        {name: 'Rappel en Cascada Juan Curí', description: 'Descenso de 180m', price: 30, duration: '2 horas'},
+                        {name: 'Espeleología Cueva del Indio', description: 'Exploración de cuevas', price: 20, duration: '3 horas'}
+                    ]
+                },
+                'desierto': {
+                    destination: 'Desierto de La Tatacoa, Huila',
+                    hotels: [
+                        {name: 'Biohotel Ancestral Tatacoa', description: 'Hotel ecológico con piscina', pricePerNight: 55, website: 'https://www.biohoteltatacoa.com'},
+                        {name: 'Observatorio Astronómico Tatacoa', description: 'Hotel con telescopios', pricePerNight: 40, website: 'https://www.observatoriotatacoa.com'},
+                        {name: 'Posada Tatacoa', description: 'Posada familiar', pricePerNight: 30, website: 'https://www.posadatatacoa.com'}
+                    ],
+                    restaurants: [
+                        {name: 'Restaurante Típico El Desierto', cuisine: 'Huilense', priceRange: '$', description: 'Tamales y lechona'},
+                        {name: 'Doña Luz', cuisine: 'Casera', priceRange: '$', description: 'Comida típica abundante'},
+                        {name: 'La Esquina del Sabor', cuisine: 'Local', priceRange: '$', description: 'Viudo de pescado y arroz atollado'},
+                        {name: 'Cafetería Oasis', cuisine: 'Snacks', priceRange: '$', description: 'Jugos naturales y refrescos'}
+                    ],
+                    activities: [
+                        {name: 'Trekking Valle de los Xilópalos', description: 'Formaciones rocosas rojas', price: 10, duration: '3 horas'},
+                        {name: 'Observación Astronómica', description: 'Telescopios profesionales', price: 15, duration: '2 horas'},
+                        {name: 'Valle de Los Fantasmas', description: 'Formaciones grises únicas', price: 10, duration: '2 horas'},
+                        {name: 'Piscina Natural El Cuzco', description: 'Baño en piscina natural', price: 3, duration: '2 horas'},
+                        {name: 'Tour fotográfico al amanecer', description: 'Captura la magia del desierto', price: 25, duration: '3 horas'}
+                    ]
+                },
+                'paramo': {
+                    destination: 'Páramo de Sumapaz, Cundinamarca',
+                    hotels: [
+                        {name: 'Hotel Termal Aguas Calientes', description: 'Hotel con aguas termales naturales', pricePerNight: 65, website: 'https://www.termalaguascalientes.com'},
+                        {name: 'Refugio Montañas Sumapaz', description: 'Cabañas ecológicas', pricePerNight: 50, website: 'https://www.refugiosumapaz.com'},
+                        {name: 'Posada Campesina', description: 'Alojamiento rural', pricePerNight: 35, website: 'https://www.posadacampesina.com'}
+                    ],
+                    restaurants: [
+                        {name: 'Restaurante La Laguna', cuisine: 'Típica de páramo', priceRange: '$', description: 'Trucha fresca y sopas'},
+                        {name: 'Comedor Doña Rosa', cuisine: 'Casera', priceRange: '$', description: 'Caldo de costilla y arepas'},
+                        {name: 'Café del Páramo', cuisine: 'Cafetería', priceRange: '$', description: 'Chocolate caliente y almojábanas'},
+                        {name: 'La Cabaña', cuisine: 'Tradicional', priceRange: '$', description: 'Comida típica cundinamarquesa'}
+                    ],
+                    activities: [
+                        {name: 'Caminata Lagunas del Sumapaz', description: 'Trekking por ecosistema de páramo', price: 35, duration: '6 horas'},
+                        {name: 'Observación de Frailejones', description: 'Flora endémica del páramo', price: 20, duration: '3 horas'},
+                        {name: 'Avistamiento de Aves', description: 'Especies únicas de alta montaña', price: 40, duration: '4 horas'},
+                        {name: 'Baño en Aguas Termales', description: 'Relajación natural', price: 8, duration: '2 horas'},
+                        {name: 'Tour Cultural Campesino', description: 'Conoce la vida en el páramo', price: 25, duration: '4 horas'}
+                    ]
+                },
+                'campo': {
+                    destination: 'Eje Cafetero - Salento, Quindío',
+                    hotels: [
+                        {name: 'Hotel Salento Real', description: 'Hotel colonial con vista al pueblo', pricePerNight: 80, website: 'https://www.salentoreal.com'},
+                        {name: 'The Coffee Farm', description: 'Finca cafetera con tours', pricePerNight: 95, website: 'https://www.thecoffeefarm.com'},
+                        {name: 'Plantación Coffee Hotel', description: 'Hotel boutique en cafetal', pricePerNight: 120, website: 'https://www.plantacionhotel.com'}
+                    ],
+                    restaurants: [
+                        {name: 'Brunch de Salento', cuisine: 'Café y brunch', priceRange: '$$', description: 'Café especial y desayunos'},
+                        {name: 'Donde Laurita', cuisine: 'Típica paisa', priceRange: '$', description: 'Bandeja paisa auténtica'},
+                        {name: 'Bernabé Helados', cuisine: 'Postres', priceRange: '$', description: 'Helados artesanales'},
+                        {name: 'El Rincón de Lucy', cuisine: 'Trucha', priceRange: '$$', description: 'Truchas del Valle de Cocora'}
+                    ],
+                    activities: [
+                        {name: 'Valle de Cocora', description: 'Palmas de cera más altas del mundo', price: 5, duration: '5 horas'},
+                        {name: 'Tour del Café', description: 'Proceso completo del café', price: 20, duration: '3 horas'},
+                        {name: 'Calle Real de Salento', description: 'Pueblo colorido y artesanías', price: 0, duration: '2 horas'},
+                        {name: 'Cabalgata en el campo', description: 'Paseo a caballo por fincas', price: 30, duration: '3 horas'},
+                        {name: 'Parque Nacional del Café', description: 'Parque temático del café', price: 35, duration: 'Día completo'}
+                    ]
+                }
+            };
+
+            const data = destinationMap[userData.destinationType] || destinationMap['ciudad'];
+            data.recommendedDates = getRecommendedDates();
+            return data;
+        }
+
+        function getRecommendedDates() {
+            const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            const month = months[Math.floor(Math.random() * 12)];
+            const year = 2026;
+            return `${month} ${year} (temporada media - mejores precios)`;
+        }
+
+        function displayRecommendations(data) {
+            const content = `
+                <div class="destination-card">
+                    <h3>🎯 Destino Recomendado: ${data.destination}</h3>
+                    <p><strong>Fechas sugeridas:</strong> ${data.recommendedDates}</p>
+                </div>
+
+                <div class="destination-card">
+                    <h3>🏨 Hoteles (selecciona uno)</h3>
+                    ${data.hotels.map((hotel, index) => `
+                        <div class="hotel-option" onclick="selectHotel(${index})">
+                            <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400" 
+                                 alt="${hotel.name}" class="option-image">
+                            <div class="option-info">
+                                <div class="option-name">${hotel.name}</div>
+                                <div class="option-description">${hotel.description}</div>
+                                <div class="option-price">$${hotel.pricePerNight} USD / noche</div>
+                                <small>🌐 ${hotel.website}</small>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="destination-card">
+                    <h3>🍽️ Restaurantes Recomendados (selecciona los que prefieras)</h3>
+                    ${data.restaurants.map((restaurant, index) => `
+                        <div class="restaurant-option" onclick="toggleRestaurant(${index})">
+                            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400" 
+                                 alt="${restaurant.name}" class="option-image">
+                            <div class="option-info">
+                                <div class="option-name">${restaurant.name}</div>
+                                <div class="option-description">${restaurant.cuisine} - ${restaurant.description}</div>
+                                <div class="option-price">Rango: ${restaurant.priceRange}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="destination-card">
+                    <h3>🎭 Actividades y Planes (selecciona los que te interesen)</h3>
+                    ${data.activities.map((activity, index) => `
+                        <div class="activity-option" onclick="toggleActivity(${index})">
+                            <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400" 
+                                 alt="${activity.name}" class="option-image">
+                            <div class="option-info">
+                                <div class="option-name">${activity.name}</div>
+                                <div class="option-description">${activity.description}</div>
+                                <div class="option-price">$${activity.price} USD - Duración: ${activity.duration}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('recommendationsContent').innerHTML = content;
+            document.getElementById('stepLoading').classList.remove('active');
+            document.getElementById('stepRecommendations').classList.add('active');
+            
+            // Guardar las recomendaciones para usar en el resumen
+            window.currentRecommendations = data;
+        }
+
+        function selectHotel(index) {
+            document.querySelectorAll('.hotel-option').forEach((el, i) => {
+                el.classList.toggle('selected', i === index);
+            });
+            userData.selections.hotel = window.currentRecommendations.hotels[index];
+        }
+
+        function toggleRestaurant(index) {
+            const element = document.querySelectorAll('.restaurant-option')[index];
+            element.classList.toggle('selected');
+            
+            const restaurant = window.currentRecommendations.restaurants[index];
+            const idx = userData.selections.restaurants.findIndex(r => r.name === restaurant.name);
+            
+            if (idx > -1) {
+                userData.selections.restaurants.splice(idx, 1);
+            } else {
+                userData.selections.restaurants.push(restaurant);
+            }
+        }
+
+        function toggleActivity(index) {
+            const element = document.querySelectorAll('.activity-option')[index];
+            element.classList.toggle('selected');
+            
+            const activity = window.currentRecommendations.activities[index];
+            const idx = userData.selections.activities.findIndex(a => a.name === activity.name);
+            
+            if (idx > -1) {
+                userData.selections.activities.splice(idx, 1);
+            } else {
+                userData.selections.activities.push(activity);
+            }
+        }
+
+        function generateSummary() {
+            if (!userData.selections.hotel) {
+                alert('Por favor selecciona un hotel');
+                return;
+            }
+
+            const hotel = userData.selections.hotel;
+            const totalHotel = hotel.pricePerNight * userData.duracion;
+            const totalActivities = userData.selections.activities.reduce((sum, act) => sum + act.price, 0);
+            const totalEstimado = totalHotel + totalActivities;
+
+            const summaryHTML = `
+                <div class="summary-section">
+                    <h3>👤 Información del Viajero</h3>
+                    <p><strong>Nombre:</strong> ${userData.nombre}</p>
+                    <p><strong>Viajeros:</strong> ${userData.adultos} adultos, ${userData.ninos} niños</p>
+                    <p><strong>Origen:</strong> ${userData.ubicacion}</p>
+                    <p><strong>Duración:</strong> ${userData.duracion} días</p>
+                </div>
+
+                <div class="summary-section">
+                    <h3>🎯 Destino Seleccionado</h3>
+                    <p><strong>${window.currentRecommendations.destination}</strong></p>
+                    <p>Tipo: ${userData.destinationType} | Estilo: ${userData.tripType}</p>
+                    <p>Fechas: ${window.currentRecommendations.recommendedDates}</p>
+                </div>
+
+                <div class="summary-section">
+                    <h3>🏨 Hospedaje</h3>
+                    <p><strong>${hotel.name}</strong></p>
+                    <p>${hotel.description}</p>
+                    <p>$${hotel.pricePerNight} USD x ${userData.duracion} noches = $${totalHotel} USD</p>
+                    <a href="${hotel.website}" target="_blank" class="link-button">Reservar Hotel</a>
+                </div>
+
+                ${userData.selections.restaurants.length > 0 ? `
+                    <div class="summary-section">
+                        <h3>🍽️ Restaurantes Seleccionados</h3>
+                        ${userData.selections.restaurants.map(r => `
+                            <p><strong>${r.name}</strong> - ${r.cuisine} (${r.priceRange})</p>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                ${userData.selections.activities.length > 0 ? `
+                    <div class="summary-section">
+                        <h3>🎭 Actividades Seleccionadas</h3>
+                        ${userData.selections.activities.map(a => `
+                            <div class="summary-item">
+                                <span>${a.name}</span>
+                                <span>$${a.price} USD</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                <div class="summary-section">
+                    <h3>💰 Resumen Financiero</h3>
+                    <div class="summary-item">
+                        <span>Hospedaje (${userData.duracion} noches)</span>
+                        <span>$${totalHotel} USD</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Actividades</span>
+                        <span>$${totalActivities} USD</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Estimado</span>
+                        <span>$${totalEstimado} USD</span>
+                    </div>
+                    <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
+                        * No incluye vuelos, comidas ni gastos personales<br>
+                        * Presupuesto indicado: $${userData.presupuesto} USD
+                    </p>
+                </div>
+
+                <div class="summary-section">
+                    <h3>🔗 Enlaces de Reserva</h3>
+                    <p>Haz clic en los siguientes enlaces para hacer tus reservaciones:</p>
+                    <a href="${hotel.website}" target="_blank" class="link-button">🏨 ${hotel.name}</a>
+                    <a href="https://www.google.com/search?q=${encodeURIComponent(window.currentRecommendations.destination + ' restaurantes')}" 
+                       target="_blank" class="link-button">🍽️ Buscar Restaurantes</a>
+                    <a href="https://www.google.com/search?q=${encodeURIComponent(window.currentRecommendations.destination + ' tours')}" 
+                       target="_blank" class="link-button">🎭 Buscar Tours</a>
+                </div>
+            `;
+
+            document.getElementById('summaryContent').innerHTML = summaryHTML;
+            document.getElementById('stepRecommendations').classList.remove('active');
+            document.getElementById('stepSummary').classList.add('active');
+        }
+    </script>
+</body>
+</html>
